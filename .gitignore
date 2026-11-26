@@ -3,3 +3,6 @@ datos/
 .idea/
 nbproject/
 *.iml
+fotos/
+uploads/
+*.log

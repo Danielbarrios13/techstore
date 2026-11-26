@@ -1,44 +1,97 @@
-# TechStore - Sistema de Gestion Comercial
+# TechStore · Sistema de Gestión Comercial
 
-Evidencia GA7-220501096-AA3-EV02 - Tecnologo ADSO (ficha 3336045)
-Autor: Daniel Felipe Barrios Joaqui
+Tienda de tecnología con **catálogo en línea, carrito, panel de inventario y control de acceso por roles**, construida con **Java 17 + Spring Boot 3** y un front-end en **HTML, Bootstrap 5 y JavaScript**.
 
-## Tecnologias
-- Java 17 + Spring Boot 3.3.5 (Web, Data JPA, Validation)
-- MySQL 8 (o H2 para pruebas sin MySQL)
-- HTML5 + Bootstrap 5 + JavaScript (carpeta `src/main/resources/static`)
-- Contrasenas cifradas con BCrypt
+Proyecto del Tecnólogo en Análisis y Desarrollo de Software (SENA, ficha 3336045).
 
-## Modulos implementados
-| Historia de usuario | Funcionalidad |
+![Tienda](docs/capturas/tienda.jpg)
+
+## Funcionalidades
+
+| Módulo | Qué hace |
 |---|---|
-| HU-01 | Registro e inicio de sesion, bloqueo tras 3 intentos fallidos (15 min) |
-| HU-02 | Registrar, editar y eliminar productos con validaciones |
-| HU-06 | Consultar inventario, busqueda por nombre y alerta de stock bajo (< 5) |
+| **Usuarios (HU-01)** | Registro e inicio de sesión, contraseñas cifradas con **BCrypt**, bloqueo de la cuenta por 15 minutos tras 3 intentos fallidos |
+| **Productos (HU-02)** | Crear, editar y eliminar productos con foto (JPG/PNG/WEBP, máx. 3 MB). **Solo el rol ADMIN**: el servidor valida el rol en cada operación (401/403) |
+| **Inventario (HU-06)** | Indicadores (productos, unidades, valor del inventario), búsqueda y alerta de stock bajo (< 5 unidades) |
+| **Tienda en línea** | Catálogo con filtros por categoría, búsqueda, orden por precio, vista rápida y carrito con IVA 19 %, envío y control de stock |
+| **Experiencia** | Modo claro / oscuro, diseño responsive y validaciones en cliente y servidor |
 
-## Como ejecutar
-1. Abrir la carpeta en NetBeans / IntelliJ / VS Code (proyecto Maven).
-2. Con MySQL: usuario `root`, clave `root` (cambiar en `application.properties`). La base `techstore` se crea sola.
-3. Sin MySQL: ejecutar con el perfil H2: `mvn spring-boot:run -Dspring-boot.run.profiles=h2`
-4. Abrir http://localhost:8080
+<table>
+  <tr>
+    <td><img src="docs/capturas/panel-admin.jpg" alt="Panel de administración"></td>
+    <td><img src="docs/capturas/carrito.jpg" alt="Carrito"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/capturas/vista-rapida.jpg" alt="Vista rápida"></td>
+    <td><img src="docs/capturas/tienda-oscuro.jpg" alt="Modo oscuro"></td>
+  </tr>
+</table>
 
-## Cuentas de demostracion
-Se crean solas al arrancar la aplicacion por primera vez:
+## Tecnologías
 
-| Rol | Correo | Contrasena | Que puede hacer |
-|---|---|---|---|
-| Administrador | admin@techstore.com | Admin1234 | Crear, editar y eliminar productos, subir fotos |
-| Empleado | empleado@techstore.com | Empleado1234 | Solo consultar el inventario |
+- **Backend:** Java 17, Spring Boot 3.3 (Web, Data JPA, Validation), Spring Security Crypto (BCrypt)
+- **Base de datos:** MySQL 8 · H2 para desarrollo y pruebas
+- **Frontend:** HTML5, Bootstrap 5, Bootstrap Icons, JavaScript (fetch API)
+- **Pruebas:** JUnit 5 + Spring Boot Test
+- **Arquitectura:** capas `modelo → repositorio → servicio → controlador`, DTOs con Bean Validation y manejo global de errores (`@RestControllerAdvice`)
 
-## Paginas
-- http://localhost:8080 - Inicio de sesion y registro
-- http://localhost:8080/tienda.html - Catalogo en linea con carrito
-- http://localhost:8080/productos.html - Panel de inventario
+## API REST
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/auth/registro` | Registrar usuario |
+| POST | `/api/auth/login` | Iniciar sesión |
+| GET | `/api/productos?buscar=` | Listar / buscar productos |
+| GET | `/api/productos/{id}` | Consultar un producto |
+| GET | `/api/productos/stock-bajo` | Productos con menos de 5 unidades |
+| GET | `/api/productos/resumen` | Indicadores del inventario |
+| POST | `/api/productos` | Crear producto *(ADMIN)* |
+| PUT | `/api/productos/{id}` | Actualizar producto *(ADMIN)* |
+| DELETE | `/api/productos/{id}` | Eliminar producto *(ADMIN)* |
+| POST | `/api/productos/{id}/imagen` | Subir foto *(ADMIN)* |
+| GET | `/api/categorias` | Listar categorías |
+
+## Cómo ejecutarlo
+
+Requisitos: **JDK 17+** y **Maven** (o un IDE como NetBeans / IntelliJ).
+
+```bash
+# Con base de datos H2 (no necesita instalar nada más)
+mvn spring-boot:run -Dspring-boot.run.profiles=h2
+
+# Con MySQL (usuario root / root, la base se crea sola)
+mvn spring-boot:run
+```
+
+Abrir http://localhost:8080 · Tienda: `/tienda.html` · Panel: `/productos.html`
+
+En Windows también puedes dar doble clic a `ejecutar.bat`: descarga JDK 17 y Maven si no los tienes y arranca la aplicación.
+
+### Cuentas de demostración
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@techstore.com` | `Admin1234` |
+| Empleado (solo consulta) | `empleado@techstore.com` | `Empleado1234` |
+
+> Son credenciales de prueba para la demo local.
 
 ## Pruebas
-`mvn test`
 
-## Estandares de codificacion
-- Paquetes en minuscula (`co.sena.techstore.*`), clases en PascalCase, metodos y variables en camelCase, constantes en MAYUSCULA.
-- Arquitectura por capas: modelo, repositorio, dto, servicio, controlador, excepcion.
-- Comentarios Javadoc en clases y metodos publicos.
+```bash
+mvn test
+```
+
+## Estándares de codificación
+
+- Paquetes en minúscula (`co.sena.techstore.*`), clases en PascalCase, métodos y variables en camelCase, constantes en MAYÚSCULA.
+- Javadoc en clases y métodos públicos.
+- Validación de datos en el servidor (Bean Validation) y en el cliente.
+
+## Créditos
+
+Las fotos del catálogo de demostración son de Wikimedia Commons con licencias libres; ver [CREDITOS_IMAGENES.md](CREDITOS_IMAGENES.md).
+
+---
+
+**Daniel Felipe Barrios Joaqui** · Bogotá, Colombia
