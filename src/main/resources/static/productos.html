@@ -36,7 +36,7 @@
 
   <div class="row g-4">
     <!-- Formulario crear / editar producto (HU-02) -->
-    <div class="col-xl-4 col-lg-5">
+    <div class="col-xl-4 col-lg-5" id="col-formulario">
       <div class="ts-panel p-4">
         <h5 class="fw-bold mb-3" id="titulo-form"><i class="bi bi-plus-circle text-warning"></i> Nuevo producto</h5>
         <form id="form-producto" novalidate>
@@ -73,7 +73,7 @@
     </div>
 
     <!-- Listado y buscador (HU-06) -->
-    <div class="col-xl-8 col-lg-7">
+    <div class="col-xl-8 col-lg-7" id="col-tabla">
       <div class="ts-panel p-4">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h5 class="fw-bold m-0"><i class="bi bi-box-seam"></i> Productos</h5>
@@ -84,7 +84,7 @@
         </div>
         <div class="table-responsive">
           <table class="table table-hover">
-            <thead class="ts-thead"><tr><th>Producto</th><th>Categoria</th><th class="text-end">Precio</th><th class="text-center">Stock</th><th></th></tr></thead>
+            <thead class="ts-thead"><tr><th>Producto</th><th>Categoria</th><th class="text-end">Precio</th><th class="text-center">Stock</th><th id="th-acciones"></th></tr></thead>
             <tbody id="tabla"></tbody>
           </table>
         </div>
@@ -99,6 +99,16 @@
   const usuario = sesionActual();
   if (!usuario) window.location.href = "index.html";
   document.getElementById("usuario-nombre").textContent = usuario ? `${usuario.nombre} (${usuario.rol})` : "";
+
+  // HU-02: solo el administrador gestiona productos; el empleado solo consulta (HU-06)
+  if (usuario && !esAdmin()) {
+    document.getElementById("col-formulario").classList.add("d-none");
+    document.getElementById("col-tabla").className = "col-12";
+    document.getElementById("th-acciones").classList.add("d-none");
+    document.getElementById("stock-bajo").insertAdjacentHTML("beforebegin",
+      `<div class="alert alert-info d-flex align-items-center gap-2"><i class="bi bi-info-circle-fill"></i>
+       Estas en modo consulta: solo el administrador puede crear, editar o eliminar productos.</div>`);
+  }
 
   let archivoImagen = null; // foto elegida y pendiente por subir
 
@@ -140,7 +150,7 @@
         <td>${escapar(p.categoria ? p.categoria.nombre : "")}</td>
         <td class="text-end fw-semibold">${pesos(p.precio)}</td>
         <td class="text-center">${p.stock} ${p.stockBajo ? '<span class="badge text-bg-danger">Bajo</span>' : ""}</td>
-        <td class="text-end text-nowrap">
+        <td class="text-end text-nowrap ${esAdmin() ? "" : "d-none"}">
           <button class="btn btn-sm btn-outline-primary" onclick="editar(${p.idProducto})"><i class="bi bi-pencil"></i> Editar</button>
           <button class="btn btn-sm btn-outline-danger" onclick="eliminar(${p.idProducto}, '${escapar(p.nombre).replace(/'/g, "")}')"><i class="bi bi-trash"></i> Eliminar</button>
         </td>

@@ -6,6 +6,8 @@
 async function peticion(metodo, url, datos) {
   try {
     const opciones = { method: metodo, headers: {} };
+    const u = sesionActual();
+    if (u && u.id) opciones.headers["X-Usuario-Id"] = u.id;   // identifica al usuario para validar su rol
     if (datos instanceof FormData) {
       opciones.body = datos;                       // subida de archivos
     } else if (datos !== undefined) {
@@ -27,6 +29,7 @@ function valor(id) { return document.getElementById(id).value; }
 
 /** Guarda, lee y elimina la sesion del usuario en el navegador. */
 function guardarSesion(u) { sessionStorage.setItem("usuario", JSON.stringify(u)); }
+function esAdmin() { const u = sesionActual(); return !!u && u.rol === "ADMIN"; }
 function sesionActual() { const u = sessionStorage.getItem("usuario"); return u ? JSON.parse(u) : null; }
 function cerrarSesion() { sessionStorage.removeItem("usuario"); window.location.href = "index.html"; }
 

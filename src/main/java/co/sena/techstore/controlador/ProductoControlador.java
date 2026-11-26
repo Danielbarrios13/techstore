@@ -23,6 +23,7 @@ import java.util.Map;
  * DELETE /api/productos/{id}      -> eliminar
  * GET    /api/productos/resumen   -> indicadores del inventario
  * POST   /api/productos/{id}/imagen -> subir foto del producto
+ * Crear, editar, eliminar y subir foto exigen rol ADMIN (cabecera X-Usuario-Id).
  * GET    /api/categorias          -> listar categorias
  */
 @RestController
@@ -32,12 +33,18 @@ public class ProductoControlador {
     private final ProductoServicio servicio;
     private final CategoriaRepositorio categorias;
     private final co.sena.techstore.servicio.ImagenServicio imagenes;
+    private final co.sena.techstore.servicio.PermisoServicio permisos;
+
+    /** Cabecera con el id del usuario conectado (la envia el front-end). */
+    private static final String USUARIO = "X-Usuario-Id";
 
     public ProductoControlador(ProductoServicio servicio, CategoriaRepositorio categorias,
-                               co.sena.techstore.servicio.ImagenServicio imagenes) {
+                               co.sena.techstore.servicio.ImagenServicio imagenes,
+                               co.sena.techstore.servicio.PermisoServicio permisos) {
         this.servicio = servicio;
         this.categorias = categorias;
         this.imagenes = imagenes;
+        this.permisos = permisos;
     }
 
     /** Indicadores del inventario: productos, unidades, valor total y stock bajo. */
@@ -49,7 +56,9 @@ public class ProductoControlador {
     /** Sube la foto de un producto (JPG, PNG o WEBP de maximo 3 MB). */
     @PostMapping(value = "/productos/{id}/imagen", consumes = "multipart/form-data")
     public Producto subirImagen(@PathVariable Long id,
-                                @RequestParam("archivo") org.springframework.web.multipart.MultipartFile archivo) {
+                                @RequestParam("archivo") org.springframework.web.multipart.MultipartFile archivo,
+                                @RequestHeader(value = USUARIO, required = false) Long idUsuario) {
+        permisos.exigirAdministrador(idUsuario);
         servicio.obtener(id);
         return servicio.cambiarImagen(id, imagenes.guardar(archivo));
     }
@@ -70,17 +79,23 @@ public class ProductoControlador {
     }
 
     @PostMapping("/productos")
-    public ResponseEntity<Producto> crear(@Valid @RequestBody ProductoRequest req) {
+    public ResponseEntity<Producto> crear(@Valid @RequestBody ProductoRequest req,
+                                          @RequestHeader(value = USUARIO, required = false) Long idUsuario) {
+        permisos.exigirAdministrador(idUsuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(servicio.crear(req));
     }
 
     @PutMapping("/productos/{id}")
-    public Producto actualizar(@PathVariable Long id, @Valid @RequestBody ProductoRequest req) {
+    public Producto actualizar(@PathVariable Long id, @Valid @RequestBody ProductoRequest req,
+                               @RequestHeader(value = USUARIO, required = false) Long idUsuario) {
+        permisos.exigirAdministrador(idUsuario);
         return servicio.actualizar(id, req);
     }
 
     @DeleteMapping("/productos/{id}")
-    public Map<String, String> eliminar(@PathVariable Long id) {
+    public Map<String, String> eliminar(@PathVariable Long id,
+                                        @RequestHeader(value = USUARIO, required = false) Long idUsuario) {
+        permisos.exigirAdministrador(idUsuario);
         servicio.eliminar(id);
         return Map.of("mensaje", "Producto eliminado correctamente");
     }
