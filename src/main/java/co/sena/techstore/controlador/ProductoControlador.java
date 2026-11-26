@@ -21,6 +21,8 @@ import java.util.Map;
  * POST   /api/productos           -> crear
  * PUT    /api/productos/{id}      -> actualizar
  * DELETE /api/productos/{id}      -> eliminar
+ * GET    /api/productos/resumen   -> indicadores del inventario
+ * POST   /api/productos/{id}/imagen -> subir foto del producto
  * GET    /api/categorias          -> listar categorias
  */
 @RestController
@@ -29,10 +31,27 @@ public class ProductoControlador {
 
     private final ProductoServicio servicio;
     private final CategoriaRepositorio categorias;
+    private final co.sena.techstore.servicio.ImagenServicio imagenes;
 
-    public ProductoControlador(ProductoServicio servicio, CategoriaRepositorio categorias) {
+    public ProductoControlador(ProductoServicio servicio, CategoriaRepositorio categorias,
+                               co.sena.techstore.servicio.ImagenServicio imagenes) {
         this.servicio = servicio;
         this.categorias = categorias;
+        this.imagenes = imagenes;
+    }
+
+    /** Indicadores del inventario: productos, unidades, valor total y stock bajo. */
+    @GetMapping("/productos/resumen")
+    public Map<String, Object> resumen() {
+        return servicio.resumen();
+    }
+
+    /** Sube la foto de un producto (JPG, PNG o WEBP de maximo 3 MB). */
+    @PostMapping(value = "/productos/{id}/imagen", consumes = "multipart/form-data")
+    public Producto subirImagen(@PathVariable Long id,
+                                @RequestParam("archivo") org.springframework.web.multipart.MultipartFile archivo) {
+        servicio.obtener(id);
+        return servicio.cambiarImagen(id, imagenes.guardar(archivo));
     }
 
     @GetMapping("/productos")

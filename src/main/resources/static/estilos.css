@@ -1,7 +1,126 @@
-/* Estilos propios de TechStore (complementan Bootstrap) */
-:root { --azul: #1B4F72; }
-body { background: #f4f6f9; }
-.navbar { background: var(--azul); }
-.card-login { max-width: 420px; margin: 60px auto; }
-.titulo { color: var(--azul); font-weight: 700; }
-.badge-bajo { background: #c0392b; }
+/* =====================================================
+ * TechStore - estilos propios (complementan Bootstrap 5)
+ * ===================================================== */
+:root {
+  --ts-oscuro: #0f172a;
+  --ts-azul: #1e3a8a;
+  --ts-naranja: #ff6a00;
+  --ts-naranja-2: #ff9a3d;
+  --ts-fondo: #f5f6fa;
+  --ts-borde: #e5e7eb;
+  --ts-texto: #111827;
+  --ts-suave: #6b7280;
+}
+body { background: var(--ts-fondo); color: var(--ts-texto); font-family: "Plus Jakarta Sans", system-ui, sans-serif; color-scheme: light; }
+a { text-decoration: none; }
+
+/* ---------- Barra superior ---------- */
+.ts-nav { background: var(--ts-oscuro); position: sticky; top: 0; z-index: 1030; }
+.ts-logo { color: #fff; font-weight: 800; font-size: 1.4rem; letter-spacing: -.5px; }
+.ts-logo span { color: var(--ts-naranja); }
+.ts-buscador { max-width: 560px; }
+.ts-buscador .form-control { border: 0; border-radius: 999px 0 0 999px; padding: .6rem 1.1rem; }
+.ts-buscador .btn { border-radius: 0 999px 999px 0; background: var(--ts-naranja); color: #fff; border: 0; padding: 0 1.2rem; }
+.ts-icono-nav { color: #fff; font-size: 1.45rem; position: relative; background: none; border: 0; }
+.ts-contador { position: absolute; top: -4px; right: -10px; background: var(--ts-naranja); color: #fff; font-size: .7rem; font-weight: 700; border-radius: 999px; padding: 1px 6px; }
+.ts-subnav { background: #fff; border-bottom: 1px solid var(--ts-borde); }
+
+/* ---------- Banner principal ---------- */
+.ts-hero { background: linear-gradient(120deg, var(--ts-naranja) 0%, #ff3d54 55%, #7c3aed 100%); color: #fff; border-radius: 20px; overflow: hidden; position: relative; }
+.ts-hero h1 { font-weight: 800; font-size: clamp(1.6rem, 3.5vw, 2.6rem); line-height: 1.1; }
+.ts-hero .ts-hero-deco { position: absolute; right: -40px; top: -40px; font-size: 16rem; opacity: .15; transform: rotate(-15deg); }
+.ts-beneficio { background: rgba(255,255,255,.15); border-radius: 12px; padding: .5rem .8rem; font-size: .85rem; }
+
+/* ---------- Categorias ---------- */
+.ts-chip { border: 1px solid var(--ts-borde); background: #fff; border-radius: 999px; padding: .45rem 1rem; font-weight: 600; font-size: .9rem; color: var(--ts-texto); white-space: nowrap; transition: .15s; }
+.ts-chip:hover { border-color: var(--ts-naranja); color: var(--ts-naranja); }
+.ts-chip.activo { background: var(--ts-oscuro); color: #fff; border-color: var(--ts-oscuro); }
+
+/* ---------- Tarjeta de producto ---------- */
+.ts-card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid var(--ts-borde); height: 100%; display: flex; flex-direction: column; transition: transform .18s, box-shadow .18s; cursor: pointer; }
+.ts-card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15, 23, 42, .12); }
+.ts-img { aspect-ratio: 1 / 1; background: #f3f4f6; position: relative; overflow: hidden; }
+.ts-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.ts-card:hover .ts-img img { transform: scale(1.06); }
+.ts-sin-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: #fff; }
+.ts-etiqueta { position: absolute; top: 10px; left: 10px; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+.ts-etiqueta.bajo { background: #fee2e2; color: #b91c1c; }
+.ts-etiqueta.agotado { background: #111827; color: #fff; }
+.ts-etiqueta.nuevo { background: #dcfce7; color: #166534; }
+.ts-precio { color: var(--ts-naranja); font-weight: 800; font-size: 1.25rem; }
+.ts-cat { color: var(--ts-suave); font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 600; }
+.ts-nombre { font-weight: 600; font-size: .95rem; line-height: 1.3; min-height: 2.5em; }
+.btn-ts { background: var(--ts-naranja); color: #fff; border: 0; font-weight: 700; border-radius: 10px; }
+.btn-ts:hover, .btn-ts:focus { background: #e85f00; color: #fff; }
+.btn-ts:disabled { background: #d1d5db; color: #6b7280; }
+
+/* ---------- Carrito ---------- */
+.ts-item-carrito img, .ts-item-carrito .ts-mini { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.ts-mini { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.6rem; }
+.ts-cantidad { border: 1px solid var(--ts-borde); border-radius: 999px; display: inline-flex; align-items: center; }
+.ts-cantidad button { border: 0; background: none; width: 30px; height: 30px; font-weight: 700; }
+
+/* ---------- Login ---------- */
+.ts-login { min-height: 100vh; }
+.ts-login-marca { background: linear-gradient(160deg, var(--ts-oscuro) 0%, var(--ts-azul) 60%, #7c3aed 100%); color: #fff; }
+.ts-login-marca h2 { font-weight: 800; font-size: 2.3rem; }
+.ts-login-card { max-width: 430px; width: 100%; }
+.nav-pills .nav-link.active { background: var(--ts-oscuro); }
+.nav-pills .nav-link { color: var(--ts-texto); font-weight: 600; }
+
+/* ---------- Panel de administracion ---------- */
+.ts-kpi { background: #fff; border: 1px solid var(--ts-borde); border-radius: 16px; padding: 1.1rem 1.2rem; }
+.ts-kpi .ts-kpi-icono { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+.ts-kpi .valor { font-size: 1.5rem; font-weight: 800; }
+.ts-panel { background: #fff; border: 1px solid var(--ts-borde); border-radius: 16px; }
+.ts-thumb { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; }
+.ts-sin-img.ts-thumb { font-size: 1.3rem; }
+.ts-preview { width: 100%; aspect-ratio: 16 / 10; border: 2px dashed var(--ts-borde); border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--ts-suave); cursor: pointer; background: #fafafa; }
+.ts-preview img { width: 100%; height: 100%; object-fit: contain; }
+.table > :not(caption) > * > * { vertical-align: middle; }
+
+/* ---------- Avisos flotantes ---------- */
+.ts-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2000; }
+
+/* ---------- Boton de modo claro / oscuro ---------- */
+.ts-tema { background: none; border: 0; color: #fff; font-size: 1.3rem; }
+.ts-tema-flotante { position: fixed; top: 16px; right: 16px; z-index: 1050; width: 42px; height: 42px; border-radius: 999px;
+  background: var(--ts-oscuro); color: #fff; border: 0; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+
+/* =====================================================
+ * Modo oscuro (se activa con data-bs-theme="dark" en <html>)
+ * ===================================================== */
+[data-bs-theme="dark"] {
+  --ts-fondo: #0b1120;
+  --ts-borde: #1f2937;
+  --ts-texto: #e5e7eb;
+  --ts-suave: #9ca3af;
+  color-scheme: dark;
+}
+[data-bs-theme="dark"] body { background: var(--ts-fondo); color: var(--ts-texto); }
+[data-bs-theme="dark"] .ts-nav { background: #020617; border-bottom: 1px solid var(--ts-borde); }
+[data-bs-theme="dark"] .ts-subnav,
+[data-bs-theme="dark"] .ts-card,
+[data-bs-theme="dark"] .ts-kpi,
+[data-bs-theme="dark"] .ts-panel,
+[data-bs-theme="dark"] footer,
+[data-bs-theme="dark"] .ts-chip { background: #111827 !important; border-color: var(--ts-borde); color: var(--ts-texto); }
+[data-bs-theme="dark"] .ts-chip.activo { background: var(--ts-naranja) !important; border-color: var(--ts-naranja); color: #fff; }
+[data-bs-theme="dark"] .ts-img { background: #1f2937; }
+[data-bs-theme="dark"] .ts-card:hover { box-shadow: 0 14px 30px rgba(0,0,0,.5); }
+[data-bs-theme="dark"] .ts-preview { background: #0f172a; }
+[data-bs-theme="dark"] .ts-login-card,
+[data-bs-theme="dark"] .ts-login .bg-white { background: #0b1120 !important; }
+[data-bs-theme="dark"] .ts-login-card .ts-logo { color: #fff !important; }
+[data-bs-theme="dark"] .nav-pills { background: #111827 !important; }
+[data-bs-theme="dark"] .nav-pills .nav-link { color: var(--ts-texto); }
+[data-bs-theme="dark"] .nav-pills .nav-link.active { background: var(--ts-naranja); }
+[data-bs-theme="dark"] .ts-tema-flotante { background: #1f2937; }
+[data-bs-theme="dark"] .ts-hero .bg-white { background: #111827 !important; color: var(--ts-texto) !important; }
+[data-bs-theme="dark"] .input-group-text.bg-white { background: #111827 !important; }
+[data-bs-theme="dark"] .ts-buscador .form-control { background: #1f2937; color: #fff; }
+[data-bs-theme="dark"] footer b.text-dark { color: #fff !important; }
+.ts-thead th { background: #f3f4f6; }
+[data-bs-theme="dark"] .ts-thead th { background: #1f2937; color: var(--ts-texto); }
+[data-bs-theme="dark"] .table { --bs-table-bg: #111827; }
+[data-bs-theme="dark"] .table-danger { --bs-table-bg: #3b1219; --bs-table-color: #fecaca; --bs-table-hover-bg: #4c1620; --bs-table-hover-color: #fff; }

@@ -41,4 +41,11 @@ public class ManejadorErrores {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(Map.of("mensaje", "Formato de datos invalido: revise que los numeros no contengan letras"));
     }
+
+    /** Archivo de imagen mas grande que el limite configurado. */
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> archivoGrande(Exception ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("mensaje", "La imagen no puede superar 3 MB"));
+    }
 }

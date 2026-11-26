@@ -52,6 +52,26 @@ public class ProductoServicio {
         return productos.save(p);
     }
 
+    /** Asigna la imagen subida a un producto existente. */
+    public Producto cambiarImagen(Long id, String url) {
+        Producto p = obtener(id);
+        p.setImagenUrl(url);
+        return productos.save(p);
+    }
+
+    /** Indicadores del inventario para el panel de administracion. */
+    public java.util.Map<String, Object> resumen() {
+        List<Producto> todos = productos.findAll();
+        java.math.BigDecimal valor = todos.stream()
+                .map(p -> p.getPrecio().multiply(java.math.BigDecimal.valueOf(p.getStock())))
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        return java.util.Map.of(
+                "productos", todos.size(),
+                "unidades", todos.stream().mapToInt(Producto::getStock).sum(),
+                "valorInventario", valor,
+                "stockBajo", todos.stream().filter(Producto::isStockBajo).count());
+    }
+
     public void eliminar(Long id) {
         productos.delete(obtener(id));
     }

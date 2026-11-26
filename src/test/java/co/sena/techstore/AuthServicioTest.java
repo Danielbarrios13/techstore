@@ -3,7 +3,6 @@ package co.sena.techstore;
 import co.sena.techstore.dto.LoginRequest;
 import co.sena.techstore.dto.RegistroRequest;
 import co.sena.techstore.excepcion.NegocioException;
-import co.sena.techstore.modelo.Rol;
 import co.sena.techstore.servicio.AuthServicio;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,20 +16,20 @@ class AuthServicioTest {
 
     @Test
     void registraEIniciaSesion() {
-        auth.registrar(new RegistroRequest("Ana Perez", "ana@techstore.com", "Clave1234", Rol.EMPLEADO));
+        auth.registrar(new RegistroRequest("Ana Perez", "ana@techstore.com", "Clave1234", "EMPLEADO"));
         assertNotNull(auth.iniciarSesion(new LoginRequest("ana@techstore.com", "Clave1234")));
     }
 
     @Test
     void rechazaCorreoDuplicado() {
-        auth.registrar(new RegistroRequest("Luis Gomez", "luis@techstore.com", "Clave1234", Rol.ADMIN));
+        auth.registrar(new RegistroRequest("Luis Gomez", "luis@techstore.com", "Clave1234", "ADMIN"));
         assertThrows(NegocioException.class, () ->
-            auth.registrar(new RegistroRequest("Luis Gomez", "LUIS@techstore.com", "Clave1234", Rol.ADMIN)));
+            auth.registrar(new RegistroRequest("Luis Gomez", "LUIS@techstore.com", "Clave1234", "ADMIN")));
     }
 
     @Test
     void bloqueaTrasTresIntentos() {
-        auth.registrar(new RegistroRequest("Maria Ruiz", "maria@techstore.com", "Clave1234", Rol.EMPLEADO));
+        auth.registrar(new RegistroRequest("Maria Ruiz", "maria@techstore.com", "Clave1234", "EMPLEADO"));
         for (int i = 0; i < 3; i++) {
             assertThrows(NegocioException.class, () -> auth.iniciarSesion(new LoginRequest("maria@techstore.com", "mala0000")));
         }

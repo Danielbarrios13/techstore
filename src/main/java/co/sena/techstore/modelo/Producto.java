@@ -35,6 +35,10 @@ public class Producto {
     @JoinColumn(name = "id_categoria")
     private Categoria categoria;
 
+    /** Ruta de la imagen del producto (subida por el administrador). */
+    @Column(length = 300)
+    private String imagenUrl;
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     /** Indica si el producto debe mostrarse con alerta de stock bajo. */
@@ -54,5 +58,7 @@ public class Producto {
     public void setStock(Integer stock) { this.stock = stock; }
     public Categoria getCategoria() { return categoria; }
     public void setCategoria(Categoria categoria) { this.categoria = categoria; }
+    public String getImagenUrl() { return imagenUrl; }
+    public void setImagenUrl(String imagenUrl) { this.imagenUrl = imagenUrl; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

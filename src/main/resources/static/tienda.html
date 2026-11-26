@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechStore - Tienda de tecnologia</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+  <script src="tema.js"></script>
+</head>
+<body>
+<!-- ============ Barra superior con buscador y carrito (HU-06) ============ -->
+<nav class="ts-nav py-2">
+  <div class="container d-flex align-items-center gap-3">
+    <a href="tienda.html" class="ts-logo">Tech<span>Store</span></a>
+    <form class="ts-buscador input-group flex-grow-1 mx-lg-4" id="form-buscar">
+      <input class="form-control" id="buscar" placeholder="Buscar portatiles, celulares, audifonos..." aria-label="Buscar">
+      <button class="btn" type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
+    </form>
+    <button class="ts-tema" data-tema-boton onclick="cambiarTema()" aria-label="Cambiar tema"><i data-tema-icono class="bi bi-moon-stars-fill"></i></button>
+    <a href="productos.html" class="ts-icono-nav d-none d-md-inline" title="Panel de administracion"><i class="bi bi-speedometer2"></i></a>
+    <a href="index.html" class="ts-icono-nav" id="enlace-cuenta" title="Mi cuenta"><i class="bi bi-person-circle"></i></a>
+    <button class="ts-icono-nav" data-bs-toggle="offcanvas" data-bs-target="#carrito" title="Carrito" id="btn-carrito">
+      <i class="bi bi-bag"></i><span class="ts-contador" id="contador">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ Categorias ============ -->
+<div class="ts-subnav py-2">
+  <div class="container d-flex gap-2 overflow-auto" id="categorias"></div>
+</div>
+
+<main class="container py-4">
+  <!-- Banner promocional -->
+  <section class="ts-hero p-4 p-md-5 mb-4">
+    <i class="bi bi-lightning-charge-fill ts-hero-deco"></i>
+    <div class="row align-items-center position-relative">
+      <div class="col-lg-7">
+        <span class="badge bg-light text-dark mb-2"><i class="bi bi-fire text-danger"></i> Ofertas de temporada</span>
+        <h1 class="mb-3">La mejor tecnologia,<br>al mejor precio de Bogota</h1>
+        <p class="mb-4 opacity-75">Portatiles, celulares, perifericos y mas. Consulta el stock en tiempo real.</p>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="ts-beneficio"><i class="bi bi-truck"></i> Envio gratis desde $200.000</span>
+          <span class="ts-beneficio"><i class="bi bi-shield-check"></i> Garantia de 12 meses</span>
+          <span class="ts-beneficio"><i class="bi bi-credit-card"></i> Paga a cuotas</span>
+        </div>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex justify-content-end">
+        <div class="bg-white text-dark rounded-4 p-3 shadow" style="width: 260px">
+          <div class="small text-muted">Productos disponibles</div>
+          <div class="fs-2 fw-bold" id="hero-total">0</div>
+          <div class="small text-muted mt-2">Categorias</div>
+          <div class="fs-2 fw-bold" id="hero-categorias">0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Encabezado del catalogo con ordenamiento -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="fw-bold m-0" id="titulo-catalogo">Todos los productos</h4>
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-muted small" id="conteo"></span>
+      <select class="form-select form-select-sm w-auto" id="orden" aria-label="Ordenar">
+        <option value="relevancia">Mas relevantes</option>
+        <option value="precio-asc">Precio: menor a mayor</option>
+        <option value="precio-desc">Precio: mayor a menor</option>
+        <option value="nombre">Nombre A-Z</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Grilla de productos -->
+  <div class="row g-3" id="grilla"></div>
+</main>
+
+<footer class="bg-white border-top py-4 mt-4">
+  <div class="container d-flex flex-wrap justify-content-between gap-2 small text-muted">
+    <span><b class="text-dark">TechStore</b> · Sistema de Gestion Comercial · Proyecto SENA ADSO 3336045</span>
+    <span>Daniel Felipe Barrios Joaqui · 2026</span>
+  </div>
+</footer>
+
+<!-- ============ Vista rapida del producto ============ -->
+<div class="modal fade" id="modal-producto" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content rounded-4 overflow-hidden border-0">
+      <div class="row g-0">
+        <div class="col-md-6"><div class="ts-img h-100" id="modal-img"></div></div>
+        <div class="col-md-6 p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between">
+            <span class="ts-cat" id="modal-cat"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <h4 class="fw-bold mt-1" id="modal-nombre"></h4>
+          <div class="ts-precio fs-3 my-2" id="modal-precio"></div>
+          <p class="text-muted" id="modal-desc"></p>
+          <div class="mb-3" id="modal-stock"></div>
+          <ul class="list-unstyled small text-muted mb-4">
+            <li><i class="bi bi-truck me-2"></i>Entrega en 24 a 48 horas en Bogota</li>
+            <li><i class="bi bi-arrow-repeat me-2"></i>Devoluciones gratis por 30 dias</li>
+          </ul>
+          <button class="btn btn-ts btn-lg mt-auto" id="modal-agregar"><i class="bi bi-bag-plus"></i> Agregar al carrito</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Carrito lateral ============ -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="carrito">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title fw-bold"><i class="bi bi-bag"></i> Tu carrito</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <div id="items-carrito" class="flex-grow-1"></div>
+    <div class="border-top pt-3" id="totales"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+<script>
+  /* ---------- Estado de la pagina ---------- */
+  let productos = [];          // catalogo traido de la API
+  let categoriaActiva = null;  // null = todas
+  let carrito = leerCarrito(); // { idProducto: cantidad }
+  const IVA = 0.19;
+  const ENVIO_GRATIS_DESDE = 200000;
+  const COSTO_ENVIO = 12000;
+
+  /** El carrito se guarda en el navegador para no perderlo al recargar. */
+  function leerCarrito() { try { return JSON.parse(localStorage.getItem("carrito")) || {}; } catch { return {}; } }
+  function guardarCarrito() { try { localStorage.setItem("carrito", JSON.stringify(carrito)); } catch {} pintarCarrito(); }
+
+  /** Carga categorias y productos desde la API REST. */
+  async function iniciar() {
+    const [rc, rp] = await Promise.all([peticion("GET", "/api/categorias"), peticion("GET", "/api/productos")]);
+    productos = rp.ok ? rp.cuerpo : [];
+    const cats = rc.ok ? rc.cuerpo : [];
+    document.getElementById("hero-total").textContent = productos.filter(p => p.stock > 0).length;
+    document.getElementById("hero-categorias").textContent = cats.length;
+    pintarCategorias(cats);
+    pintarGrilla();
+    pintarCarrito();
+  }
+
+  function pintarCategorias(cats) {
+    const chip = (id, nombre, icono) =>
+      `<button class="ts-chip ${categoriaActiva === id ? "activo" : ""}" onclick="filtrarCategoria(${id})"><i class="bi bi-${icono}"></i> ${escapar(nombre)}</button>`;
+    document.getElementById("categorias").innerHTML =
+      chip(null, "Todo", "grid") + cats.map(c => chip(c.idCategoria, c.nombre, estiloCategoria(c.nombre).icono)).join("");
+    window._cats = cats;
+  }
+
+  function filtrarCategoria(id) {
+    categoriaActiva = id;
+    pintarCategorias(window._cats);
+    const c = window._cats.find(x => x.idCategoria === id);
+    document.getElementById("titulo-catalogo").textContent = c ? c.nombre : "Todos los productos";
+    pintarGrilla();
+  }
+
+  /** Aplica busqueda, categoria y orden, y dibuja las tarjetas. */
+  function pintarGrilla() {
+    const texto = valor("buscar").trim().toLowerCase();
+    let lista = productos.filter(p =>
+      (categoriaActiva === null || (p.categoria && p.categoria.idCategoria === categoriaActiva)) &&
+      (!texto || p.nombre.toLowerCase().includes(texto) || (p.descripcion || "").toLowerCase().includes(texto)));
+    const orden = valor("orden");
+    if (orden === "precio-asc") lista.sort((a, b) => a.precio - b.precio);
+    if (orden === "precio-desc") lista.sort((a, b) => b.precio - a.precio);
+    if (orden === "nombre") lista.sort((a, b) => a.nombre.localeCompare(b.nombre));
+    document.getElementById("conteo").textContent = `${lista.length} resultado${lista.length === 1 ? "" : "s"}`;
+
+    document.getElementById("grilla").innerHTML = lista.length ? lista.map(p => `
+      <div class="col-6 col-md-4 col-lg-3">
+        <article class="ts-card" onclick="verProducto(${p.idProducto})">
+          <div class="ts-img">
+            ${imagenProducto(p)}
+            ${etiqueta(p)}
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <span class="ts-cat">${escapar(p.categoria ? p.categoria.nombre : "")}</span>
+            <div class="ts-nombre my-1">${escapar(p.nombre)}</div>
+            <div class="ts-precio">${pesos(p.precio)}</div>
+            <small class="text-muted mb-2">${p.stock > 0 ? p.stock + " disponibles" : "Sin unidades"}</small>
+            <button class="btn btn-ts btn-sm mt-auto" ${p.stock > 0 ? "" : "disabled"}
+                    onclick="event.stopPropagation(); agregar(${p.idProducto})">
+              <i class="bi bi-bag-plus"></i> ${p.stock > 0 ? "Agregar" : "Agotado"}
+            </button>
+          </div>
+        </article>
+      </div>`).join("")
+      : `<div class="text-center text-muted py-5"><i class="bi bi-search fs-1"></i><p class="mt-2">No encontramos productos con "${escapar(texto)}"</p></div>`;
+  }
+
+  /** Etiqueta sobre la foto segun el stock (regla de stock bajo HU-06). */
+  function etiqueta(p) {
+    if (p.stock === 0) return `<span class="ts-etiqueta agotado">AGOTADO</span>`;
+    if (p.stockBajo) return `<span class="ts-etiqueta bajo"><i class="bi bi-fire"></i> Ultimas ${p.stock} unidades</span>`;
+    return "";
+  }
+
+  /** Abre la vista rapida con el detalle del producto. */
+  function verProducto(id) {
+    const p = productos.find(x => x.idProducto === id);
+    document.getElementById("modal-img").innerHTML = imagenProducto(p);
+    document.getElementById("modal-cat").textContent = p.categoria ? p.categoria.nombre : "";
+    document.getElementById("modal-nombre").textContent = p.nombre;
+    document.getElementById("modal-precio").textContent = pesos(p.precio);
+    document.getElementById("modal-desc").textContent = p.descripcion || "Sin descripcion.";
+    document.getElementById("modal-stock").innerHTML = p.stock === 0
+      ? `<span class="badge bg-dark">Agotado</span>`
+      : p.stockBajo ? `<span class="badge text-bg-danger">Quedan solo ${p.stock} unidades</span>`
+                    : `<span class="badge text-bg-success">${p.stock} unidades disponibles</span>`;
+    const btn = document.getElementById("modal-agregar");
+    btn.disabled = p.stock === 0;
+    btn.onclick = () => { agregar(id); bootstrap.Modal.getInstance(document.getElementById("modal-producto")).hide(); };
+    new bootstrap.Modal(document.getElementById("modal-producto")).show();
+  }
+
+  /** Agrega una unidad al carrito sin superar el stock disponible. */
+  function agregar(id) {
+    const p = productos.find(x => x.idProducto === id);
+    const actual = carrito[id] || 0;
+    if (actual >= p.stock) { aviso(`Solo hay ${p.stock} unidades de ${p.nombre}`, "warning"); return; }
+    carrito[id] = actual + 1;
+    guardarCarrito();
+    aviso(`✓ ${p.nombre} agregado al carrito`);
+  }
+
+  function cambiarCantidad(id, delta) {
+    const p = productos.find(x => x.idProducto === id);
+    const nueva = (carrito[id] || 0) + delta;
+    if (nueva <= 0) delete carrito[id];
+    else if (nueva > p.stock) { aviso(`Solo hay ${p.stock} unidades disponibles`, "warning"); return; }
+    else carrito[id] = nueva;
+    guardarCarrito();
+  }
+
+  /** Dibuja el carrito con subtotal, IVA, envio y total. */
+  function pintarCarrito() {
+    const items = Object.entries(carrito)
+      .map(([id, cant]) => ({ p: productos.find(x => x.idProducto === Number(id)), cant }))
+      .filter(i => i.p);
+    const unidades = items.reduce((s, i) => s + i.cant, 0);
+    document.getElementById("contador").textContent = unidades;
+
+    if (!items.length) {
+      document.getElementById("items-carrito").innerHTML =
+        `<div class="text-center text-muted py-5"><i class="bi bi-bag-x fs-1"></i><p class="mt-2">Tu carrito esta vacio</p></div>`;
+      document.getElementById("totales").innerHTML = "";
+      return;
+    }
+    document.getElementById("items-carrito").innerHTML = items.map(({ p, cant }) => {
+      const e = estiloCategoria(p.categoria ? p.categoria.nombre : "");
+      const mini = p.imagenUrl ? `<img src="${escapar(p.imagenUrl)}" alt="">` : `<div class="ts-mini" style="background:${e.color}"><i class="bi bi-${e.icono}"></i></div>`;
+      return `<div class="ts-item-carrito d-flex gap-3 mb-3">
+        ${mini}
+        <div class="flex-grow-1">
+          <div class="fw-semibold small">${escapar(p.nombre)}</div>
+          <div class="ts-precio fs-6">${pesos(p.precio * cant)}</div>
+          <div class="ts-cantidad mt-1">
+            <button onclick="cambiarCantidad(${p.idProducto}, -1)" aria-label="Quitar">−</button>
+            <span class="px-2">${cant}</span>
+            <button onclick="cambiarCantidad(${p.idProducto}, 1)" aria-label="Agregar">+</button>
+          </div>
+        </div>
+        <button class="btn btn-sm text-muted" onclick="delete carrito[${p.idProducto}]; guardarCarrito()" aria-label="Eliminar"><i class="bi bi-trash"></i></button>
+      </div>`;
+    }).join("");
+
+    const subtotal = items.reduce((s, i) => s + i.p.precio * i.cant, 0);
+    const base = subtotal / (1 + IVA);
+    const envio = subtotal >= ENVIO_GRATIS_DESDE ? 0 : COSTO_ENVIO;
+    const falta = ENVIO_GRATIS_DESDE - subtotal;
+    document.getElementById("totales").innerHTML = `
+      ${falta > 0 ? `<div class="alert alert-warning py-2 small"><i class="bi bi-truck"></i> Te faltan ${pesos(falta)} para envio gratis</div>`
+                  : `<div class="alert alert-success py-2 small"><i class="bi bi-truck"></i> ¡Tienes envio gratis!</div>`}
+      <div class="d-flex justify-content-between small"><span>Subtotal sin IVA</span><span>${pesos(base)}</span></div>
+      <div class="d-flex justify-content-between small"><span>IVA (19%)</span><span>${pesos(subtotal - base)}</span></div>
+      <div class="d-flex justify-content-between small"><span>Envio</span><span>${envio ? pesos(envio) : "Gratis"}</span></div>
+      <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Total</span><span class="ts-precio">${pesos(subtotal + envio)}</span></div>
+      <button class="btn btn-ts w-100 btn-lg mt-3" onclick="finalizar()">Finalizar compra</button>`;
+  }
+
+  function finalizar() {
+    const u = sesionActual();
+    if (!u) { aviso("Inicia sesion para finalizar la compra", "warning"); setTimeout(() => location.href = "index.html", 1200); return; }
+    carrito = {}; guardarCarrito();
+    aviso(`¡Gracias ${u.nombre}! Tu pedido fue registrado`, "success");
+  }
+
+  /* ---------- Eventos ---------- */
+  document.getElementById("form-buscar").addEventListener("submit", e => { e.preventDefault(); pintarGrilla(); });
+  document.getElementById("buscar").addEventListener("input", pintarGrilla);
+  document.getElementById("orden").addEventListener("change", pintarGrilla);
+  const u = sesionActual();
+  if (u) document.getElementById("enlace-cuenta").title = u.nombre;
+
+  iniciar();
+</script>
+</body>
+</html>

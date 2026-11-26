@@ -5,11 +5,18 @@
 /** Hace una peticion HTTP a la API y devuelve { ok, estado, cuerpo }. */
 async function peticion(metodo, url, datos) {
   try {
-    const opciones = { method: metodo, headers: { "Content-Type": "application/json" } };
-    if (datos !== undefined) opciones.body = JSON.stringify(datos);
+    const opciones = { method: metodo, headers: {} };
+    if (datos instanceof FormData) {
+      opciones.body = datos;                       // subida de archivos
+    } else if (datos !== undefined) {
+      opciones.headers["Content-Type"] = "application/json";
+      opciones.body = JSON.stringify(datos);
+    }
     const resp = await fetch(url, opciones);
     const texto = await resp.text();
-    return { ok: resp.ok, estado: resp.status, cuerpo: texto ? JSON.parse(texto) : {} };
+    let cuerpo = {};
+    try { cuerpo = texto ? JSON.parse(texto) : {}; } catch { cuerpo = { mensaje: "Respuesta inesperada del servidor" }; }
+    return { ok: resp.ok, estado: resp.status, cuerpo };
   } catch (err) {
     return { ok: false, estado: 0, cuerpo: { mensaje: "No se pudo conectar con el servidor" } };
   }
@@ -23,12 +30,22 @@ function guardarSesion(u) { sessionStorage.setItem("usuario", JSON.stringify(u))
 function sesionActual() { const u = sessionStorage.getItem("usuario"); return u ? JSON.parse(u) : null; }
 function cerrarSesion() { sessionStorage.removeItem("usuario"); window.location.href = "index.html"; }
 
-/** Muestra un mensaje en la parte superior del formulario. */
+/** Muestra un mensaje en el contenedor #alerta. */
 function mostrarAlerta(tipo, mensaje) {
+  const icono = tipo === "success" ? "check-circle-fill" : tipo === "warning" ? "exclamation-triangle-fill" : "x-circle-fill";
   document.getElementById("alerta").innerHTML =
-    `<div class="alert alert-${tipo} py-2">${escapar(mensaje)}</div>`;
+    `<div class="alert alert-${tipo} d-flex align-items-center gap-2 py-2"><i class="bi bi-${icono}"></i><span>${escapar(mensaje)}</span></div>`;
 }
-function limpiarAlerta() { document.getElementById("alerta").innerHTML = ""; }
+function limpiarAlerta() { const a = document.getElementById("alerta"); if (a) a.innerHTML = ""; }
+
+/** Aviso flotante temporal (por ejemplo, "Agregado al carrito"). */
+function aviso(mensaje, tipo = "dark") {
+  const div = document.createElement("div");
+  div.className = `ts-toast alert alert-${tipo} shadow py-2 px-3`;
+  div.innerHTML = escapar(mensaje);
+  document.body.appendChild(div);
+  setTimeout(() => div.remove(), 2200);
+}
 
 /** Pinta en rojo cada campo con error y su mensaje debajo. */
 function mostrarErroresCampos(prefijo, errores) {
@@ -51,4 +68,22 @@ function escapar(t) {
 }
 
 /** Formatea un numero como pesos colombianos. */
-function pesos(n) { return "$" + Number(n).toLocaleString("es-CO"); }
+function pesos(n) { return "$" + Math.round(Number(n)).toLocaleString("es-CO"); }
+
+/** Icono y color por categoria (se usan cuando el producto no tiene foto). */
+const ESTILO_CATEGORIA = {
+  "Computadores":   { icono: "laptop",        color: "linear-gradient(135deg,#2563eb,#7c3aed)" },
+  "Celulares":      { icono: "phone",         color: "linear-gradient(135deg,#ff6a00,#ff3d54)" },
+  "Perifericos":    { icono: "mouse2",        color: "linear-gradient(135deg,#059669,#14b8a6)" },
+  "Audio":          { icono: "headphones",    color: "linear-gradient(135deg,#db2777,#f472b6)" },
+  "Almacenamiento": { icono: "device-ssd",    color: "linear-gradient(135deg,#475569,#0f172a)" }
+};
+function estiloCategoria(nombre) { return ESTILO_CATEGORIA[nombre] || { icono: "box-seam", color: "linear-gradient(135deg,#64748b,#334155)" }; }
+
+/** HTML de la imagen del producto, o un icono de su categoria si no tiene foto. */
+function imagenProducto(p, clase = "") {
+  const cat = p.categoria ? p.categoria.nombre : "";
+  const e = estiloCategoria(cat);
+  if (p.imagenUrl) return `<img src="${escapar(p.imagenUrl)}" alt="${escapar(p.nombre)}" class="${clase}" loading="lazy">`;
+  return `<div class="ts-sin-img ${clase}" style="background:${e.color}"><i class="bi bi-${e.icono}"></i></div>`;
+}
