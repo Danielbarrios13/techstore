@@ -20,8 +20,12 @@
       <button class="btn" type="submit" aria-label="Buscar"><i class="bi bi-search"></i></button>
     </form>
     <button class="ts-tema" data-tema-boton onclick="cambiarTema()" aria-label="Cambiar tema"><i data-tema-icono class="bi bi-moon-stars-fill"></i></button>
-    <a href="productos.html" class="ts-icono-nav d-none d-md-inline" title="Panel de administracion"><i class="bi bi-speedometer2"></i></a>
-    <a href="index.html" class="ts-icono-nav" id="enlace-cuenta" title="Mi cuenta"><i class="bi bi-person-circle"></i></a>
+    <a href="productos.html" class="ts-icono-nav d-none" id="enlace-panel" title="Panel de inventario"><i class="bi bi-speedometer2"></i></a>
+    <!-- Menu de cuenta: con sesion muestra opciones; sin sesion lleva al login -->
+    <div class="dropdown">
+      <button class="ts-icono-nav" data-bs-toggle="dropdown" aria-expanded="false" title="Mi cuenta"><i class="bi bi-person-circle"></i></button>
+      <ul class="dropdown-menu dropdown-menu-end shadow" id="menu-cuenta"></ul>
+    </div>
     <button class="ts-icono-nav" data-bs-toggle="offcanvas" data-bs-target="#carrito" title="Carrito" id="btn-carrito">
       <i class="bi bi-bag"></i><span class="ts-contador" id="contador">0</span>
     </button>
@@ -300,8 +304,28 @@
   document.getElementById("form-buscar").addEventListener("submit", e => { e.preventDefault(); pintarGrilla(); });
   document.getElementById("buscar").addEventListener("input", pintarGrilla);
   document.getElementById("orden").addEventListener("change", pintarGrilla);
-  const u = sesionActual();
-  if (u) document.getElementById("enlace-cuenta").title = u.nombre;
+  /** Arma el menu de la cuenta segun haya o no sesion iniciada. */
+  function pintarMenuCuenta() {
+    const u = sesionActual();
+    document.getElementById("enlace-panel").classList.toggle("d-none", !u);
+    document.getElementById("menu-cuenta").innerHTML = u
+      ? `<li class="px-3 py-2"><div class="fw-semibold">${escapar(u.nombre)}</div>
+           <small class="text-muted">${u.rol === "ADMIN" ? "Administrador" : "Empleado"}</small></li>
+         <li><hr class="dropdown-divider"></li>
+         <li><a class="dropdown-item" href="productos.html"><i class="bi bi-speedometer2 me-2"></i>Panel de inventario</a></li>
+         <li><a class="dropdown-item" href="index.html"><i class="bi bi-arrow-left-right me-2"></i>Cambiar de cuenta</a></li>
+         <li><button class="dropdown-item text-danger" onclick="salir()"><i class="bi bi-box-arrow-right me-2"></i>Cerrar sesion</button></li>`
+      : `<li><a class="dropdown-item" href="index.html"><i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesion</a></li>
+         <li><a class="dropdown-item" href="index.html#registro"><i class="bi bi-person-plus me-2"></i>Crear cuenta</a></li>`;
+  }
+
+  /** Cierra la sesion pero se queda en la tienda. */
+  function salir() {
+    sessionStorage.removeItem("usuario");
+    pintarMenuCuenta();
+    aviso("Sesion cerrada");
+  }
+  pintarMenuCuenta();
 
   iniciar();
 </script>

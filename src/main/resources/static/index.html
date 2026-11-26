@@ -89,6 +89,7 @@
   // Si ya hay sesion iniciada, va directo al inventario
   // Al abrir el login se cierra cualquier sesion anterior, para entrar siempre con la cuenta que se escriba
   sessionStorage.removeItem("usuario");
+  if (location.hash === "#registro") document.addEventListener("DOMContentLoaded", () => mostrar("registro"));
 
   /** Cambia entre la pestana de login y la de registro. */
   function mostrar(cual) {
