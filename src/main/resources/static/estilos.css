@@ -1,0 +1,7 @@
+/* Estilos propios de TechStore (complementan Bootstrap) */
+:root { --azul: #1B4F72; }
+body { background: #f4f6f9; }
+.navbar { background: var(--azul); }
+.card-login { max-width: 420px; margin: 60px auto; }
+.titulo { color: var(--azul); font-weight: 700; }
+.badge-bajo { background: #c0392b; }
