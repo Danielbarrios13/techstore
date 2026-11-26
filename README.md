@@ -22,6 +22,19 @@ Autor: Daniel Felipe Barrios Joaqui
 3. Sin MySQL: ejecutar con el perfil H2: `mvn spring-boot:run -Dspring-boot.run.profiles=h2`
 4. Abrir http://localhost:8080
 
+## Cuentas de demostracion
+Se crean solas al arrancar la aplicacion por primera vez:
+
+| Rol | Correo | Contrasena | Que puede hacer |
+|---|---|---|---|
+| Administrador | admin@techstore.com | Admin1234 | Crear, editar y eliminar productos, subir fotos |
+| Empleado | empleado@techstore.com | Empleado1234 | Solo consultar el inventario |
+
+## Paginas
+- http://localhost:8080 - Inicio de sesion y registro
+- http://localhost:8080/tienda.html - Catalogo en linea con carrito
+- http://localhost:8080/productos.html - Panel de inventario
+
 ## Pruebas
 `mvn test`
 

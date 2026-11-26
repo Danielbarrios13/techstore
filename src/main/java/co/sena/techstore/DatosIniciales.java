@@ -3,7 +3,11 @@ package co.sena.techstore;
 import co.sena.techstore.modelo.Categoria;
 import co.sena.techstore.modelo.Producto;
 import co.sena.techstore.repositorio.CategoriaRepositorio;
+import co.sena.techstore.modelo.Rol;
+import co.sena.techstore.modelo.Usuario;
 import co.sena.techstore.repositorio.ProductoRepositorio;
+import co.sena.techstore.repositorio.UsuarioRepositorio;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -18,10 +22,12 @@ public class DatosIniciales implements CommandLineRunner {
 
     private final CategoriaRepositorio categorias;
     private final ProductoRepositorio productos;
+    private final UsuarioRepositorio usuarios;
 
-    public DatosIniciales(CategoriaRepositorio categorias, ProductoRepositorio productos) {
+    public DatosIniciales(CategoriaRepositorio categorias, ProductoRepositorio productos, UsuarioRepositorio usuarios) {
         this.categorias = categorias;
         this.productos = productos;
+        this.usuarios = usuarios;
     }
 
     @Override
@@ -31,6 +37,8 @@ public class DatosIniciales implements CommandLineRunner {
                 categorias.save(new Categoria(nombre));
             }
         }
+        usuarioDemo("Administrador TechStore", "admin@techstore.com", "Admin1234", Rol.ADMIN);
+        usuarioDemo("Empleado TechStore", "empleado@techstore.com", "Empleado1234", Rol.EMPLEADO);
         if (productos.count() == 0) {
             cargarCatalogo();
         }
@@ -50,6 +58,17 @@ public class DatosIniciales implements CommandLineRunner {
         producto("Parlante JBL Flip", "Bluetooth, resistente al agua, 12 horas de reproduccion", 549900, 12, "Audio", "parlante-jbl-flip");
         producto("SSD Kingston NV2 1TB", "NVMe PCIe 4.0, lectura hasta 3500 MB/s", 319900, 7, "Almacenamiento", "ssd-kingston");
         producto("Memoria USB SanDisk 128GB", "USB 3.2, hasta 400 MB/s, llavero metalico", 59900, 30, "Almacenamiento", "usb-sandisk");
+    }
+
+    /** Crea una cuenta de demostracion si todavia no existe (contrasena cifrada con BCrypt). */
+    private void usuarioDemo(String nombre, String correo, String clave, Rol rol) {
+        if (usuarios.existsByCorreoIgnoreCase(correo)) return;
+        Usuario u = new Usuario();
+        u.setNombre(nombre);
+        u.setCorreo(correo);
+        u.setPassword(new BCryptPasswordEncoder().encode(clave));
+        u.setRol(rol);
+        usuarios.save(u);
     }
 
     private void producto(String nombre, String descripcion, long precio, int stock, String categoria, String foto) {

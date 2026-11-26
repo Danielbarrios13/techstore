@@ -87,7 +87,8 @@
 <script src="app.js"></script>
 <script>
   // Si ya hay sesion iniciada, va directo al inventario
-  if (sesionActual()) window.location.href = "productos.html";
+  // Al abrir el login se cierra cualquier sesion anterior, para entrar siempre con la cuenta que se escriba
+  sessionStorage.removeItem("usuario");
 
   /** Cambia entre la pestana de login y la de registro. */
   function mostrar(cual) {
