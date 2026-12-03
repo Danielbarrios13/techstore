@@ -10,4 +10,6 @@ public interface ProductoRepositorio extends JpaRepository<Producto, Long> {
     List<Producto> findByNombreContainingIgnoreCaseOrderByNombre(String nombre);
     /** Productos por debajo del stock minimo (HU-06: alerta). */
     List<Producto> findByStockLessThanOrderByStock(Integer stock);
+    /** Cantidad de productos asociados a una categoria (para no borrar categorias en uso). */
+    long countByCategoria_IdCategoria(Long idCategoria);
 }

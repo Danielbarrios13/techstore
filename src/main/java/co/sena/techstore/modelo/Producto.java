@@ -46,6 +46,23 @@ public class Producto {
         return stock != null && stock < STOCK_MINIMO;
     }
 
+    /**
+     * Descuenta unidades vendidas del inventario.
+     *
+     * @throws IllegalStateException si no hay unidades suficientes
+     */
+    public void descontarStock(int cantidad) {
+        if (cantidad > stock) {
+            throw new IllegalStateException("Stock insuficiente para " + nombre + ": disponibles " + stock);
+        }
+        stock -= cantidad;
+    }
+
+    /** Devuelve unidades al inventario (por ejemplo, al anular una venta). */
+    public void devolverStock(int cantidad) {
+        stock += cantidad;
+    }
+
     public Long getIdProducto() { return idProducto; }
     public void setIdProducto(Long idProducto) { this.idProducto = idProducto; }
     public String getNombre() { return nombre; }

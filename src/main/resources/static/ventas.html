@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TechStore - Punto de venta</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+  <script src="tema.js"></script>
+</head>
+<body>
+<!-- Barra superior -->
+<nav class="ts-nav py-2">
+  <div class="container-fluid px-4 d-flex align-items-center gap-3">
+    <a href="tienda.html" class="ts-logo">Tech<span>Store</span></a>
+    <span class="badge bg-secondary">Punto de venta</span>
+    <div class="ms-auto d-flex align-items-center gap-3 text-white">
+      <button class="ts-tema" data-tema-boton onclick="cambiarTema()" aria-label="Cambiar tema"><i data-tema-icono class="bi bi-moon-stars-fill"></i></button>
+      <a href="productos.html" class="btn btn-sm btn-outline-light"><i class="bi bi-box-seam"></i> Inventario</a>
+      <span class="d-none d-md-inline"><i class="bi bi-person-circle"></i> <span id="usuario-nombre"></span></span>
+      <button class="btn btn-sm btn-outline-light" onclick="cerrarSesion()"><i class="bi bi-box-arrow-right"></i> Cerrar sesion</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4 py-4">
+  <div id="alerta"></div>
+
+  <!-- Indicadores del dia (HU-05) -->
+  <div class="row g-3 mb-4" id="kpis"></div>
+
+  <div class="row g-4">
+    <!-- 1. Cliente y productos -->
+    <div class="col-xl-7">
+      <div class="ts-panel p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-person-vcard text-warning"></i> Cliente</h5>
+        <div class="input-group mb-2">
+          <input class="form-control" id="buscar-cliente" placeholder="Buscar por nombre o documento">
+          <button class="btn btn-outline-secondary" onclick="buscarClientes()"><i class="bi bi-search"></i></button>
+          <button class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#form-cliente-box"><i class="bi bi-person-plus"></i> Nuevo</button>
+        </div>
+        <div id="lista-clientes" class="list-group mb-2"></div>
+        <div id="cliente-elegido" class="small text-muted">Ningun cliente seleccionado</div>
+
+        <!-- Registro rapido de cliente (HU-03) -->
+        <div class="collapse mt-3" id="form-cliente-box">
+          <form id="form-cliente" class="row g-2" novalidate>
+            <div class="col-md-4"><input class="form-control" id="cli-documento" placeholder="Documento">
+              <div class="invalid-feedback" id="err-cli-documento"></div></div>
+            <div class="col-md-8"><input class="form-control" id="cli-nombre" placeholder="Nombre completo">
+              <div class="invalid-feedback" id="err-cli-nombre"></div></div>
+            <div class="col-md-7"><input class="form-control" id="cli-correo" placeholder="Correo (opcional)">
+              <div class="invalid-feedback" id="err-cli-correo"></div></div>
+            <div class="col-md-5"><input class="form-control" id="cli-telefono" placeholder="Telefono (opcional)">
+              <div class="invalid-feedback" id="err-cli-telefono"></div></div>
+            <div class="col-12"><button class="btn btn-ts" type="submit"><i class="bi bi-check2"></i> Registrar cliente</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="ts-panel p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold m-0"><i class="bi bi-grid"></i> Productos</h5>
+          <input class="form-control" id="buscar-producto" placeholder="Buscar producto" style="max-width:260px">
+        </div>
+        <div class="table-responsive" style="max-height:420px">
+          <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Producto</th><th class="text-end">Precio</th><th class="text-center">Stock</th><th></th></tr></thead>
+            <tbody id="tabla-productos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Venta actual -->
+    <div class="col-xl-5">
+      <div class="ts-panel p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-receipt"></i> Venta actual</h5>
+        <div id="lineas" class="mb-3"></div>
+        <dl class="row mb-3">
+          <dt class="col-6 fw-normal">Subtotal</dt><dd class="col-6 text-end" id="t-subtotal">$0</dd>
+          <dt class="col-6 fw-normal">IVA 19 %</dt><dd class="col-6 text-end" id="t-iva">$0</dd>
+          <dt class="col-6 fs-5">Total</dt><dd class="col-6 text-end fs-5 fw-bold" id="t-total">$0</dd>
+        </dl>
+        <button class="btn btn-ts w-100 py-2" id="btn-vender" onclick="registrarVenta()" disabled>
+          <i class="bi bi-cash-coin"></i> Registrar venta</button>
+      </div>
+
+      <!-- 3. Historial (HU-05) -->
+      <div class="ts-panel p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-clock-history"></i> Ultimas ventas</h5>
+        <div id="historial" class="small"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+<script>
+  // Sin sesion no se puede vender (HU-01)
+  const usuario = sesionActual();
+  if (!usuario) window.location.href = "index.html";
+  document.getElementById("usuario-nombre").textContent = usuario ? `${usuario.nombre} (${usuario.rol})` : "";
+
+  const IVA = 0.19;
+  let productos = [];          // catalogo cargado de la API
+  let cliente = null;          // cliente seleccionado
+  const carrito = new Map();   // idProducto -> cantidad
+
+  /** Indicadores del dia: ventas, unidades y total (GET /api/ventas/resumen). */
+  async function cargarResumen() {
+    const r = await peticion("GET", "/api/ventas/resumen");
+    if (!r.ok) return;
+    const k = r.cuerpo;
+    const tarjeta = (icono, titulo, valor) => `<div class="col-md-4"><div class="ts-panel p-3 d-flex align-items-center gap-3">
+      <i class="bi bi-${icono} fs-2 text-warning"></i><div><div class="small text-muted">${titulo}</div>
+      <div class="fs-4 fw-bold">${valor}</div></div></div></div>`;
+    document.getElementById("kpis").innerHTML = tarjeta("receipt", "Ventas de hoy", k.ventas)
+      + tarjeta("boxes", "Unidades vendidas", k.unidadesVendidas) + tarjeta("cash-stack", "Total vendido", pesos(k.totalVendido));
+  }
+
+  /** Carga el catalogo (GET /api/productos). */
+  async function cargarProductos() {
+    const r = await peticion("GET", "/api/productos");
+    if (!r.ok) return mostrarAlerta("danger", r.cuerpo.mensaje);
+    productos = r.cuerpo;
+    pintarProductos();
+  }
+
+  function pintarProductos() {
+    const texto = valor("buscar-producto").toLowerCase();
+    document.getElementById("tabla-productos").innerHTML = productos
+      .filter(p => p.nombre.toLowerCase().includes(texto))
+      .map(p => {
+        const disponible = p.stock - (carrito.get(p.idProducto) || 0);
+        return `<tr><td>${escapar(p.nombre)}<div class="small text-muted">${escapar(p.categoria ? p.categoria.nombre : "")}</div></td>
+          <td class="text-end">${pesos(p.precio)}</td>
+          <td class="text-center"><span class="badge ${p.stock < 5 ? "bg-danger" : "bg-success"}">${p.stock}</span></td>
+          <td class="text-end"><button class="btn btn-sm btn-outline-secondary" title="Agregar a la venta" ${disponible <= 0 ? "disabled" : ""}
+            onclick="agregar(${p.idProducto})"><i class="bi bi-plus-lg"></i></button></td></tr>`;
+      }).join("") || `<tr><td colspan="4" class="text-muted">Sin resultados</td></tr>`;
+  }
+
+  /** Busca clientes por nombre o documento (GET /api/clientes?buscar=). */
+  async function buscarClientes() {
+    const r = await peticion("GET", "/api/clientes?buscar=" + encodeURIComponent(valor("buscar-cliente")));
+    if (!r.ok) return mostrarAlerta("danger", r.cuerpo.mensaje);
+    document.getElementById("lista-clientes").innerHTML = r.cuerpo.slice(0, 5).map(c =>
+      `<button class="list-group-item list-group-item-action" onclick='elegirCliente(${JSON.stringify({id: c.idCliente, nombre: c.nombre, documento: c.documento})})'>
+         <i class="bi bi-person"></i> ${escapar(c.nombre)} <span class="text-muted">· CC ${escapar(c.documento)}</span></button>`
+    ).join("") || `<div class="small text-muted">No hay clientes con ese dato. Registralo con "Nuevo".</div>`;
+  }
+
+  function elegirCliente(c) {
+    cliente = c;
+    document.getElementById("lista-clientes").innerHTML = "";
+    document.getElementById("cliente-elegido").innerHTML =
+      `<span class="badge bg-dark fs-6"><i class="bi bi-person-check"></i> ${escapar(c.nombre)} · CC ${escapar(c.documento)}</span>`;
+    actualizarVenta();
+  }
+
+  /** Registra un cliente nuevo (POST /api/clientes) y lo deja seleccionado. */
+  document.getElementById("form-cliente").addEventListener("submit", async e => {
+    e.preventDefault();
+    limpiarErrores("cli");
+    const datos = { documento: valor("cli-documento").trim(), nombre: valor("cli-nombre").trim(),
+                    correo: valor("cli-correo").trim(), telefono: valor("cli-telefono").trim() };
+    const r = await peticion("POST", "/api/clientes", datos);
+    if (!r.ok) { mostrarErroresCampos("cli", r.cuerpo.errores); return mostrarAlerta("danger", r.cuerpo.mensaje); }
+    e.target.reset();
+    bootstrap.Collapse.getOrCreateInstance("#form-cliente-box").hide();
+    elegirCliente({ id: r.cuerpo.idCliente, nombre: r.cuerpo.nombre, documento: r.cuerpo.documento });
+    aviso("Cliente registrado", "success");
+  });
+
+  /** Agrega una unidad sin superar el stock disponible. */
+  function agregar(id) {
+    const p = productos.find(x => x.idProducto === id);
+    const actual = carrito.get(id) || 0;
+    if (actual >= p.stock) return aviso("No hay mas unidades disponibles", "warning");
+    carrito.set(id, actual + 1);
+    actualizarVenta();
+  }
+
+  function quitar(id) {
+    const actual = carrito.get(id) || 0;
+    if (actual <= 1) carrito.delete(id); else carrito.set(id, actual - 1);
+    actualizarVenta();
+  }
+
+  /** Recalcula las lineas y totales (la API vuelve a calcularlos al guardar). */
+  function actualizarVenta() {
+    let subtotal = 0;
+    document.getElementById("lineas").innerHTML = [...carrito.entries()].map(([id, cant]) => {
+      const p = productos.find(x => x.idProducto === id);
+      subtotal += p.precio * cant;
+      return `<div class="d-flex align-items-center gap-2 border-bottom py-2">
+        <div class="flex-grow-1">${escapar(p.nombre)}<div class="small text-muted">${pesos(p.precio)} c/u</div></div>
+        <button class="btn btn-sm btn-light" onclick="quitar(${id})"><i class="bi bi-dash"></i></button>
+        <span class="fw-bold">${cant}</span>
+        <button class="btn btn-sm btn-light" onclick="agregar(${id})"><i class="bi bi-plus"></i></button>
+        <span class="ms-2" style="min-width:110px;text-align:right">${pesos(p.precio * cant)}</span></div>`;
+    }).join("") || `<div class="text-muted small">Agrega productos desde la lista</div>`;
+    const iva = subtotal * IVA;
+    document.getElementById("t-subtotal").textContent = pesos(subtotal);
+    document.getElementById("t-iva").textContent = pesos(iva);
+    document.getElementById("t-total").textContent = pesos(subtotal + iva);
+    document.getElementById("btn-vender").disabled = !cliente || carrito.size === 0;
+    pintarProductos();
+  }
+
+  /** Envia la venta (POST /api/ventas); el servidor valida y descuenta el stock. */
+  async function registrarVenta() {
+    const datos = { idCliente: cliente.id, items: [...carrito.entries()].map(([idProducto, cantidad]) => ({ idProducto, cantidad })) };
+    const r = await peticion("POST", "/api/ventas", datos);
+    if (!r.ok) return mostrarAlerta("danger", r.cuerpo.mensaje);
+    mostrarAlerta("success", `Venta #${r.cuerpo.idVenta} registrada por ${pesos(r.cuerpo.total)}`);
+    carrito.clear();
+    await Promise.all([cargarProductos(), cargarHistorial(), cargarResumen()]);
+    actualizarVenta();
+  }
+
+  /** Ultimas ventas (GET /api/ventas); el administrador puede anularlas. */
+  async function cargarHistorial() {
+    const r = await peticion("GET", "/api/ventas");
+    if (!r.ok) return;
+    document.getElementById("historial").innerHTML = r.cuerpo.slice(0, 8).map(v => `
+      <div class="d-flex align-items-center gap-2 border-bottom py-2 ${v.estado === "ANULADA" ? "text-decoration-line-through text-muted" : ""}">
+        <span class="fw-bold">#${v.idVenta}</span>
+        <span class="flex-grow-1">${escapar(v.cliente.nombre)}<div class="text-muted">${new Date(v.fecha).toLocaleString("es-CO")} · ${escapar(v.vendedor)}</div></span>
+        <span class="fw-bold">${pesos(v.total)}</span>
+        ${esAdmin() && v.estado === "COMPLETADA" ? `<button class="btn btn-sm btn-outline-danger" title="Anular" onclick="anular(${v.idVenta})"><i class="bi bi-x-circle"></i></button>` : ""}
+      </div>`).join("") || `<div class="text-muted">Todavia no hay ventas</div>`;
+  }
+
+  /** Anula una venta y devuelve el stock (PUT /api/ventas/{id}/anular, solo ADMIN). */
+  async function anular(id) {
+    if (!confirm(`¿Anular la venta #${id}? Las unidades regresan al inventario.`)) return;
+    const r = await peticion("PUT", `/api/ventas/${id}/anular`);
+    if (!r.ok) return mostrarAlerta("danger", r.cuerpo.mensaje);
+    aviso("Venta anulada", "success");
+    await Promise.all([cargarProductos(), cargarHistorial(), cargarResumen()]);
+  }
+
+  document.getElementById("buscar-producto").addEventListener("input", pintarProductos);
+  document.getElementById("buscar-cliente").addEventListener("keydown", e => { if (e.key === "Enter") buscarClientes(); });
+  cargarProductos(); cargarHistorial(); cargarResumen(); actualizarVenta();
+</script>
+</body>
+</html>

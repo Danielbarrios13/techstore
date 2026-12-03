@@ -5,6 +5,7 @@ import co.sena.techstore.dto.RegistroRequest;
 import co.sena.techstore.dto.UsuarioResponse;
 import co.sena.techstore.servicio.AuthServicio;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ import java.util.Map;
  * POST /api/auth/registro  -> crea un usuario
  * POST /api/auth/login     -> autentica un usuario
  */
+@Tag(name = "Autenticacion", description = "Registro e inicio de sesion de usuarios")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthControlador {

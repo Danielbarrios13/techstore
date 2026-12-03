@@ -6,6 +6,7 @@ import co.sena.techstore.modelo.Producto;
 import co.sena.techstore.repositorio.CategoriaRepositorio;
 import co.sena.techstore.servicio.ProductoServicio;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +25,8 @@ import java.util.Map;
  * GET    /api/productos/resumen   -> indicadores del inventario
  * POST   /api/productos/{id}/imagen -> subir foto del producto
  * Crear, editar, eliminar y subir foto exigen rol ADMIN (cabecera X-Usuario-Id).
- * GET    /api/categorias          -> listar categorias
  */
+@Tag(name = "Productos", description = "Inventario y catalogo de productos")
 @RestController
 @RequestMapping("/api")
 public class ProductoControlador {
@@ -98,10 +99,5 @@ public class ProductoControlador {
         permisos.exigirAdministrador(idUsuario);
         servicio.eliminar(id);
         return Map.of("mensaje", "Producto eliminado correctamente");
-    }
-
-    @GetMapping("/categorias")
-    public List<Categoria> listarCategorias() {
-        return categorias.findAll();
     }
 }

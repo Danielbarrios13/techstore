@@ -21,15 +21,24 @@ public class PermisoServicio {
         this.usuarios = usuarios;
     }
 
-    /** Verifica que el usuario que hace la peticion exista y sea administrador. */
-    public void exigirAdministrador(Long idUsuario) {
+    /**
+     * Verifica que la peticion venga de un usuario existente (cualquier rol).
+     *
+     * @return el usuario que hace la peticion
+     */
+    public Usuario exigirSesion(Long idUsuario) {
         if (idUsuario == null) {
             throw new NegocioException(HttpStatus.UNAUTHORIZED, "Debe iniciar sesion para realizar esta accion");
         }
-        Usuario u = usuarios.findById(idUsuario)
+        return usuarios.findById(idUsuario)
                 .orElseThrow(() -> new NegocioException(HttpStatus.UNAUTHORIZED, "Sesion invalida, inicie sesion nuevamente"));
+    }
+
+    /** Verifica que el usuario que hace la peticion exista y sea administrador. */
+    public void exigirAdministrador(Long idUsuario) {
+        Usuario u = exigirSesion(idUsuario);
         if (u.getRol() != Rol.ADMIN) {
-            throw new NegocioException(HttpStatus.FORBIDDEN, "Solo el administrador puede gestionar productos");
+            throw new NegocioException(HttpStatus.FORBIDDEN, "Solo el administrador puede realizar esta accion");
         }
     }
 }

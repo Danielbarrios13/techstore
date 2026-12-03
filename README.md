@@ -12,6 +12,8 @@ Proyecto del Tecnólogo en Análisis y Desarrollo de Software (SENA, ficha 33360
 |---|---|
 | **Usuarios (HU-01)** | Registro e inicio de sesión, contraseñas cifradas con **BCrypt**, bloqueo de la cuenta por 15 minutos tras 3 intentos fallidos |
 | **Productos (HU-02)** | Crear, editar y eliminar productos con foto (JPG/PNG/WEBP, máx. 3 MB). **Solo el rol ADMIN**: el servidor valida el rol en cada operación (401/403) |
+| **Clientes (HU-03)** | Registro, búsqueda y edición de clientes (documento único); no se eliminan si tienen ventas |
+| **Ventas (HU-04, HU-05)** | Punto de venta: valida y descuenta stock, calcula IVA 19 %, historial, resumen del día y anulación (ADMIN) que devuelve el stock |
 | **Inventario (HU-06)** | Indicadores (productos, unidades, valor del inventario), búsqueda y alerta de stock bajo (< 5 unidades) |
 | **Tienda en línea** | Catálogo con filtros por categoría, búsqueda, orden por precio, vista rápida y carrito con IVA 19 %, envío y control de stock |
 | **Experiencia** | Modo claro / oscuro, diseño responsive y validaciones en cliente y servidor |
@@ -32,7 +34,8 @@ Proyecto del Tecnólogo en Análisis y Desarrollo de Software (SENA, ficha 33360
 - **Backend:** Java 17, Spring Boot 3.3 (Web, Data JPA, Validation), Spring Security Crypto (BCrypt)
 - **Base de datos:** MySQL 8 · H2 para desarrollo y pruebas
 - **Frontend:** HTML5, Bootstrap 5, Bootstrap Icons, JavaScript (fetch API)
-- **Pruebas:** JUnit 5 + Spring Boot Test
+- **Pruebas:** JUnit 5 + Spring Boot Test (MockMvc) y colección de Postman
+- **Documentación de la API:** springdoc-openapi (Swagger UI)
 - **Arquitectura:** capas `modelo → repositorio → servicio → controlador`, DTOs con Bean Validation y manejo global de errores (`@RestControllerAdvice`)
 
 ## API REST
@@ -49,7 +52,16 @@ Proyecto del Tecnólogo en Análisis y Desarrollo de Software (SENA, ficha 33360
 | PUT | `/api/productos/{id}` | Actualizar producto *(ADMIN)* |
 | DELETE | `/api/productos/{id}` | Eliminar producto *(ADMIN)* |
 | POST | `/api/productos/{id}/imagen` | Subir foto *(ADMIN)* |
-| GET | `/api/categorias` | Listar categorías |
+| GET / POST | `/api/categorias` | Listar / crear categoría *(crear: ADMIN)* |
+| GET / PUT / DELETE | `/api/categorias/{id}` | Consultar, renombrar o eliminar *(ADMIN; no se borra si tiene productos)* |
+| GET / POST | `/api/clientes` | Listar o buscar (`?buscar=`) / registrar cliente *(sesión)* |
+| GET / PUT / DELETE | `/api/clientes/{id}` | Consultar, actualizar o eliminar *(eliminar: ADMIN)* |
+| GET / POST | `/api/ventas` | Historial (`?idCliente=`) / registrar venta *(sesión)* |
+| GET | `/api/ventas/{id}` | Venta con su detalle |
+| GET | `/api/ventas/resumen?fecha=` | Ventas, unidades y total del día |
+| PUT | `/api/ventas/{id}/anular` | Anular venta y devolver stock *(ADMIN)* |
+
+Documentación completa de cada servicio: [docs/API.md](docs/API.md) · Swagger UI en `http://localhost:8080/swagger-ui.html` · Colección de Postman en `docs/postman/`.
 
 ## Cómo ejecutarlo
 
@@ -63,7 +75,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=h2
 mvn spring-boot:run
 ```
 
-Abrir http://localhost:8080 · Tienda: `/tienda.html` · Panel: `/productos.html`
+Abrir http://localhost:8080 · Tienda: `/tienda.html` · Inventario: `/productos.html` · Punto de venta: `/ventas.html` · API: `/swagger-ui.html`
 
 En Windows también puedes dar doble clic a `ejecutar.bat`: descarga JDK 17 y Maven si no los tienes y arranca la aplicación.
 
